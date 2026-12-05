@@ -1,4 +1,6 @@
+
 import 'package:flutter/material.dart';
+import 'package:video_player/video_player.dart';
 
 void main() {
   runApp(const TikTokPrototypeApp());
@@ -11,7 +13,7 @@ class TikTokPrototypeApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'TikTok Prototype',
+      title: 'My TikTok App',
       theme: ThemeData.dark().copyWith(
         scaffoldBackgroundColor: Colors.black,
       ),
@@ -33,28 +35,22 @@ class _TikTokFeedScreenState extends State<TikTokFeedScreen> {
 
   final List<Map<String, String>> _videos = [
     {
-      'username': '@creator_one',
-      'caption': 'Morning vibes & quick Flutter prototype #tiktok #flutter',
-      'sound': 'Original Sound - Creator One',
+      'path': 'assets-for-api-docs/assets/videos/bee.mp4',
+      'username': '@nature_clips',
+      'caption': 'প্রকৃতির সুন্দর মুহূর্ত #nature #flutter',
+      'sound': 'Original Sound - Nature',
       'likes': '12.4K',
       'comments': '340',
       'shares': '89',
     },
     {
-      'username': '@tech_shorts',
-      'caption': 'Building an Android APK from phone using GitHub Actions!',
-      'sound': 'Trending Beat - Tech Shorts',
+      'path': 'assets-for-api-docs/assets/videos/butterfly.mp4',
+      'username': '@wildlife_bd',
+      'caption': 'প্রজাপতির উড়ে বেড়ানো #butterfly #video',
+      'sound': 'Trending Beat - Wildlife',
       'likes': '28.9K',
       'comments': '912',
       'shares': '420',
-    },
-    {
-      'username': '@daily_clips',
-      'caption': 'Swipe up for the next clip! Smooth PageView demo.',
-      'sound': 'Chill Lo-Fi - Daily Clips',
-      'likes': '8.1K',
-      'comments': '145',
-      'shares': '54',
     },
   ];
 
@@ -66,16 +62,6 @@ class _TikTokFeedScreenState extends State<TikTokFeedScreen> {
     super.dispose();
   }
 
-  void _toggleLike(int index) {
-    setState(() {
-      if (_likedIndexes.contains(index)) {
-        _likedIndexes.remove(index);
-      } else {
-        _likedIndexes.add(index);
-      }
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -84,110 +70,86 @@ class _TikTokFeedScreenState extends State<TikTokFeedScreen> {
         scrollDirection: Axis.vertical,
         itemCount: _videos.length,
         itemBuilder: (context, index) {
-          final item = _videos[index];
+          final video = _videos[index];
           final isLiked = _likedIndexes.contains(index);
 
-          return Container(
-            width: double.infinity,
-            height: double.infinity,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: index % 2 == 0
-                    ? [Colors.deepPurple.shade900, Colors.black]
-                    : [Colors.teal.shade900, Colors.black],
-              ),
-            ),
-            child: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              VideoPlayerItem(videoPath: video['path']!),
+              Positioned(
+                right: 12,
+                bottom: 90,
+                child: Column(
                   children: [
-                    Expanded(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            item['username'] ?? '@user',
-                            style: const TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            item['caption'] ?? '',
-                            style: const TextStyle(
-                              fontSize: 14,
-                              color: Colors.white70,
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          Row(
-                            children: [
-                              const Icon(Icons.music_note, size: 16, color: Colors.white),
-                              const SizedBox(width: 6),
-                              Expanded(
-                                child: Text(
-                                  item['sound'] ?? 'Original Sound',
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
+                    IconButton(
+                      icon: Icon(
+                        Icons.favorite,
+                        size: 36,
+                        color: isLiked ? Colors.red : Colors.white,
                       ),
+                      onPressed: () {
+                        setState(() {
+                          if (isLiked) {
+                            _likedIndexes.remove(index);
+                          } else {
+                            _likedIndexes.add(index);
+                          }
+                        });
+                      },
                     ),
-                    const SizedBox(width: 12),
-                    Column(
-                      mainAxisAlignment: MainAxisAlignment.end,
+                    Text(video['likes']!),
+                    const SizedBox(height: 16),
+                    const Icon(Icons.comment, size: 34, color: Colors.white),
+                    const SizedBox(height: 4),
+                    Text(video['comments']!),
+                    const SizedBox(height: 16),
+                    const Icon(Icons.share, size: 34, color: Colors.white),
+                    const SizedBox(height: 4),
+                    Text(video['shares']!),
+                  ],
+                ),
+              ),
+              Positioned(
+                left: 16,
+                right: 80,
+                bottom: 24,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      video['username']!,
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(video['caption']!),
+                    const SizedBox(height: 8),
+                    Row(
                       children: [
-                        IconButton(
-                          onPressed: () => _toggleLike(index),
-                          icon: Icon(
-                            Icons.favorite,
-                            size: 34,
-                            color: isLiked ? Colors.redAccent : Colors.white,
+                        const Icon(Icons.music_note, size: 16),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            video['sound']!,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                        Text(item['likes'] ?? '0'),
-                        const SizedBox(height: 16),
-                        const Icon(Icons.chat_bubble, size: 30, color: Colors.white),
-                        const SizedBox(height: 4),
-                        Text(item['comments'] ?? '0'),
-                        const SizedBox(height: 16),
-                        const Icon(Icons.share, size: 30, color: Colors.white),
-                        const SizedBox(height: 4),
-                        Text(item['shares'] ?? '0'),
-                        const SizedBox(height: 20),
                       ],
                     ),
                   ],
                 ),
               ),
-            ),
+            ],
           );
         },
       ),
       bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _selectedNavIndex,
-        onTap: (idx) {
-          setState(() {
-            _selectedNavIndex = idx;
-          });
-        },
         backgroundColor: Colors.black,
         selectedItemColor: Colors.white,
         unselectedItemColor: Colors.grey,
         type: BottomNavigationBarType.fixed,
+        currentIndex: _selectedNavIndex,
+        onTap: (index) => setState(() => _selectedNavIndex = index),
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
           BottomNavigationBarItem(icon: Icon(Icons.search), label: 'Discover'),
@@ -195,6 +157,60 @@ class _TikTokFeedScreenState extends State<TikTokFeedScreen> {
           BottomNavigationBarItem(icon: Icon(Icons.inbox), label: 'Inbox'),
           BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile'),
         ],
+      ),
+    );
+  }
+}
+
+class VideoPlayerItem extends StatefulWidget {
+  final String videoPath;
+  const VideoPlayerItem({super.key, required this.videoPath});
+
+  @override
+  State<VideoPlayerItem> createState() => _VideoPlayerItemState();
+}
+
+class _VideoPlayerItemState extends State<VideoPlayerItem> {
+  late VideoPlayerController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    final uri = Uri.https('flutter.github.io', widget.videoPath);
+    _controller = VideoPlayerController.networkUrl(uri)
+      ..initialize().then((_) {
+        setState(() {});
+        _controller.play();
+        _controller.setLooping(true);
+      });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_controller.value.isInitialized) {
+      return const Center(child: CircularProgressIndicator(color: Colors.white));
+    }
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          _controller.value.isPlaying ? _controller.pause() : _controller.play();
+        });
+      },
+      child: SizedBox.expand(
+        child: FittedBox(
+          fit: BoxFit.cover,
+          child: SizedBox(
+            width: _controller.value.size.width,
+            height: _controller.value.size.height,
+            child: VideoPlayer(_controller),
+          ),
+        ),
       ),
     );
   }
