@@ -31,7 +31,7 @@ class _TikTokFeedScreenState extends State<TikTokFeedScreen> {
   final PageController _pageController = PageController();
   int _selectedNavIndex = 0;
 
-  final List> _videos = [
+  final List<Map<String, String>> _videos = [
     {
       'username': '@creator_one',
       'caption': 'Morning vibes & quick Flutter prototype #tiktok #flutter',
@@ -190,4 +190,12 @@ class _TikTokFeedScreenState extends State<TikTokFeedScreen> {
         type: BottomNavigationBarType.fixed,
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
-          BottomNavigationBarItem(icon: Icon(Icons.search), label
+          BottomNavigationBarItem(icon: Icon(Icons.search), label: 'Discover'),
+          BottomNavigationBarItem(icon: Icon(Icons.add_box), label: 'Add'),
+          BottomNavigationBarItem(icon: Icon(Icons.inbox), label: 'Inbox'),
+          BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile'),
+        ],
+      ),
+    );
+  }
+}
