@@ -12,40 +12,69 @@ class TikTokPrototypeApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'TikTok Prototype',
-      theme: ThemeData.dark(),
-      home: const FeedScreen(),
+      theme: ThemeData.dark().copyWith(
+        scaffoldBackgroundColor: Colors.black,
+      ),
+      home: const TikTokFeedScreen(),
     );
   }
 }
 
-class FeedScreen extends StatefulWidget {
-  const FeedScreen({super.key});
+class TikTokFeedScreen extends StatefulWidget {
+  const TikTokFeedScreen({super.key});
 
   @override
-  State<FeedScreen> createState() => _FeedScreenState();
+  State<TikTokFeedScreen> createState() => _TikTokFeedScreenState();
 }
 
-class _FeedScreenState extends State<FeedScreen> {
+class _TikTokFeedScreenState extends State<TikTokFeedScreen> {
   final PageController _pageController = PageController();
-  final List<bool> _liked = [false, false, false];
+  int _selectedNavIndex = 0;
 
   final List> _videos = [
     {
-      'user': '@creator_one',
-      'caption': 'First short video prototype #flutter #tiktok',
-      'color': '0xFF1E293B',
+      'username': '@creator_one',
+      'caption': 'Morning vibes & quick Flutter prototype #tiktok #flutter',
+      'sound': 'Original Sound - Creator One',
+      'likes': '12.4K',
+      'comments': '340',
+      'shares': '89',
     },
     {
-      'user': '@creator_two',
-      'caption': 'Swipe up for the next clip #mobileapp',
-      'color': '0xFF311042',
+      'username': '@tech_shorts',
+      'caption': 'Building an Android APK from phone using GitHub Actions!',
+      'sound': 'Trending Beat - Tech Shorts',
+      'likes': '28.9K',
+      'comments': '912',
+      'shares': '420',
     },
     {
-      'user': '@creator_three',
-      'caption': 'Building an Android APK with GitHub Actions',
-      'color': '0xFF0F3D3E',
+      'username': '@daily_clips',
+      'caption': 'Swipe up for the next clip! Smooth PageView demo.',
+      'sound': 'Chill Lo-Fi - Daily Clips',
+      'likes': '8.1K',
+      'comments': '145',
+      'shares': '54',
     },
   ];
+
+  final Set<int> _likedIndexes = {};
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  void _toggleLike(int index) {
+    setState(() {
+      if (_likedIndexes.contains(index)) {
+        _likedIndexes.remove(index);
+      } else {
+        _likedIndexes.add(index);
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -56,77 +85,109 @@ class _FeedScreenState extends State<FeedScreen> {
         itemCount: _videos.length,
         itemBuilder: (context, index) {
           final item = _videos[index];
+          final isLiked = _likedIndexes.contains(index);
+
           return Container(
-            color: Color(int.parse(item['color']!)),
-            padding: const EdgeInsets.all(20),
-            child: Stack(
-              children: [
-                Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.play_circle_fill, size: 72, color: Colors.white70),
-                      const SizedBox(height: 12),
-                      Text(
-                        'Video Clip ${index + 1}',
-                        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+            width: double.infinity,
+            height: double.infinity,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: index % 2 == 0
+                    ? [Colors.deepPurple.shade900, Colors.black]
+                    : [Colors.teal.shade900, Colors.black],
+              ),
+            ),
+            child: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            item['username'] ?? '@user',
+                            style: const TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            item['caption'] ?? '',
+                            style: const TextStyle(
+                              fontSize: 14,
+                              color: Colors.white70,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          Row(
+                            children: [
+                              const Icon(Icons.music_note, size: 16, color: Colors.white),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Text(
+                                  item['sound'] ?? 'Original Sound',
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                ),
-                Positioned(
-                  right: 4,
-                  bottom: 90,
-                  child: Column(
-                    children: [
-                      IconButton(
-                        iconSize: 36,
-                        onPressed: () {
-                          setState(() {
-                            _liked[index] = !_liked[index];
-                          });
-                        },
-                        icon: Icon(
-                          _liked[index] ? Icons.favorite : Icons.favorite_border,
-                          color: _liked[index] ? Colors.red : Colors.white,
+                    ),
+                    const SizedBox(width: 12),
+                    Column(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        IconButton(
+                          onPressed: () => _toggleLike(index),
+                          icon: Icon(
+                            Icons.favorite,
+                            size: 34,
+                            color: isLiked ? Colors.redAccent : Colors.white,
+                          ),
                         ),
-                      ),
-                      Text(_liked[index] ? '101' : '100'),
-                      const SizedBox(height: 16),
-                      const Icon(Icons.chat_bubble_outline, size: 32),
-                      const SizedBox(height: 4),
-                      const Text('24'),
-                      const SizedBox(height: 16),
-                      const Icon(Icons.share, size: 32),
-                      const SizedBox(height: 4),
-                      const Text('Share'),
-                    ],
-                  ),
+                        Text(item['likes'] ?? '0'),
+                        const SizedBox(height: 16),
+                        const Icon(Icons.chat_bubble, size: 30, color: Colors.white),
+                        const SizedBox(height: 4),
+                        Text(item['comments'] ?? '0'),
+                        const SizedBox(height: 16),
+                        const Icon(Icons.share, size: 30, color: Colors.white),
+                        const SizedBox(height: 4),
+                        Text(item['shares'] ?? '0'),
+                        const SizedBox(height: 20),
+                      ],
+                    ),
+                  ],
                 ),
-                Positioned(
-                  left: 0,
-                  right: 70,
-                  bottom: 24,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        item['user']!,
-                        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        item['caption']!,
-                        style: const TextStyle(fontSize: 15),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+              ),
             ),
           );
         },
       ),
-    );
-  }
-}
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _selectedNavIndex,
+        onTap: (idx) {
+          setState(() {
+            _selectedNavIndex = idx;
+          });
+        },
+        backgroundColor: Colors.black,
+        selectedItemColor: Colors.white,
+        unselectedItemColor: Colors.grey,
+        type: BottomNavigationBarType.fixed,
+        items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
+          BottomNavigationBarItem(icon: Icon(Icons.search), label
