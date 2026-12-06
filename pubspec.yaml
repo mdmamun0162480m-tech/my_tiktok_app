@@ -1,5 +1,5 @@
 name: my_tiktok_app
-description: A Flutter TikTok style prototype app.
+description: Full TikTok App with Video, Like, Comment, Chat, and Video Call.
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -9,10 +9,12 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  video_player: ^2.9.2
-  image_picker: ^1.1.2
-  dio: ^5.7.0
-  gal: ^2.3.0
+  video_player: any
+  image_picker: any
+  dio: any
+  gal: any
+  zego_uikit_prebuilt_call: any
+  zego_uikit_signaling_plugin: any
 
 flutter:
   uses-material-design: true
