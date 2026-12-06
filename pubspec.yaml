@@ -1,5 +1,5 @@
 name: my_tiktok_app
-description: Full TikTok App with Video, Like, Comment, Chat, and Video Call.
+description: A TikTok clone app.
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -9,11 +9,10 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  video_player: any
-  image_picker: any
-  dio: any
-  gal: any
-  webview_flutter: any
+  video_player: ^2.8.2
+  image_picker: ^1.0.7
+  dio: ^5.4.1
+  gal: ^2.3.0
 
 flutter:
   uses-material-design: true
