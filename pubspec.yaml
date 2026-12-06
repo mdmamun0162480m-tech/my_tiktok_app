@@ -11,6 +11,8 @@ dependencies:
     sdk: flutter
   video_player: ^2.9.2
   image_picker: ^1.1.2
+  dio: ^5.7.0
+  gal: ^2.3.0
 
 flutter:
   uses-material-design: true
