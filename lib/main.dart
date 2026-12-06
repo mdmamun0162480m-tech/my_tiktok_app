@@ -1,6 +1,10 @@
 
+   import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:dio/dio.dart';
+import 'package:gal/gal.dart';
 
 void main() {
   runApp(const TikTokPrototypeApp());
@@ -33,9 +37,11 @@ class _TikTokFeedScreenState extends State<TikTokFeedScreen> {
   final PageController _pageController = PageController();
   int _selectedNavIndex = 0;
 
-  final List<Map<String, String>> _videos = [
+  // শব্দসহ অনলাইন ভিডিওর তালিকা
+  final List<Map<String, dynamic>> _videos = [
     {
-      'path': 'assets-for-api-docs/assets/videos/bee.mp4',
+      'path': 'https://googleapis.com',
+      'isLocal': false,
       'username': '@nature_clips',
       'caption': 'প্রকৃতির সুন্দর মুহূর্ত #nature #flutter',
       'sound': 'Original Sound - Nature',
@@ -44,17 +50,76 @@ class _TikTokFeedScreenState extends State<TikTokFeedScreen> {
       'shares': '89',
     },
     {
-      'path': 'assets-for-api-docs/assets/videos/butterfly.mp4',
+      'path': 'https://googleapis.com',
+      'isLocal': false,
       'username': '@wildlife_bd',
-      'caption': 'প্রজাপতির উড়ে বেড়ানো #butterfly #video',
+      'caption': 'রোমাঞ্চকর ভিডিও দেখুন #wildlife #video',
       'sound': 'Trending Beat - Wildlife',
-      'likes': '28.9K',
-      'comments': '912',
+      'likes': '20.5K',
+      'comments': '512',
       'shares': '420',
     },
   ];
 
-  final Set<int> _likedIndexes = {};
+  // ফোন থেকে ভিডিও সিলেক্ট করে অ্যাপে ছাড়ার ফাংশন
+  Future<void> _pickAndPostVideo() async {
+    final picker = ImagePicker();
+    final XFile? pickedFile = await picker.pickVideo(source: ImageSource.gallery);
+
+    if (pickedFile != null) {
+      setState(() {
+        _videos.insert(0, {
+          'path': pickedFile.path,
+          'isLocal': true,
+          'username': '@my_channel',
+          'caption': 'আমার নতুন আপলোড করা ভিডিও! #new #upload',
+          'sound': 'Original Audio - My Channel',
+          'likes': '1',
+          'comments': '0',
+          'shares': '0',
+        });
+      });
+      _pageController.jumpToPage(0);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('আপনার ভিডিওটি সফলভাবে ছাড়া হয়েছে!')),
+        );
+      }
+    }
+  }
+
+  // ভিডিও ফোনের গ্যালারিতে ডাউনলোড (নামানো) করার ফাংশন
+  Future<void> _downloadVideo(String videoUrl, bool isLocal) async {
+    if (isLocal) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('এই ভিডিওটি ইতিমধ্যেই আপনার ফোনে আছে!')),
+      );
+      return;
+    }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('ভিডিও ডাউনলোড হচ্ছে, অপেক্ষা করুন...')),
+    );
+
+    try {
+      final tempDir = Directory.systemTemp;
+      final filePath = '${tempDir.path}/tiktok_video_${DateTime.now().millisecondsSinceEpoch}.mp4';
+      await Dio().download(videoUrl, filePath);
+      await Gal.putVideo(filePath);
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('ভিডিও সফলভাবে গ্যালারিতে সেভ হয়েছে!')),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('ডাউনলোড ব্যর্থ হয়েছে: $e')),
+        );
+      }
+    }
+  }
 
   @override
   void dispose() {
@@ -71,58 +136,25 @@ class _TikTokFeedScreenState extends State<TikTokFeedScreen> {
         itemCount: _videos.length,
         itemBuilder: (context, index) {
           final video = _videos[index];
-          final isLiked = _likedIndexes.contains(index);
-
           return Stack(
-            fit: StackFit.expand,
             children: [
-              VideoPlayerItem(videoPath: video['path']!),
-              Positioned(
-                right: 12,
-                bottom: 90,
-                child: Column(
-                  children: [
-                    IconButton(
-                      icon: Icon(
-                        Icons.favorite,
-                        size: 36,
-                        color: isLiked ? Colors.red : Colors.white,
-                      ),
-                      onPressed: () {
-                        setState(() {
-                          if (isLiked) {
-                            _likedIndexes.remove(index);
-                          } else {
-                            _likedIndexes.add(index);
-                          }
-                        });
-                      },
-                    ),
-                    Text(video['likes']!),
-                    const SizedBox(height: 16),
-                    const Icon(Icons.comment, size: 34, color: Colors.white),
-                    const SizedBox(height: 4),
-                    Text(video['comments']!),
-                    const SizedBox(height: 16),
-                    const Icon(Icons.share, size: 34, color: Colors.white),
-                    const SizedBox(height: 4),
-                    Text(video['shares']!),
-                  ],
-                ),
+              VideoPlayerItem(
+                videoPath: video['path'],
+                isLocal: video['isLocal'],
               ),
               Positioned(
-                left: 16,
+                bottom: 20,
+                left: 15,
                 right: 80,
-                bottom: 24,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      video['username']!,
+                      video['username'],
                       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                     ),
                     const SizedBox(height: 6),
-                    Text(video['caption']!),
+                    Text(video['caption']),
                     const SizedBox(height: 8),
                     Row(
                       children: [
@@ -130,12 +162,34 @@ class _TikTokFeedScreenState extends State<TikTokFeedScreen> {
                         const SizedBox(width: 4),
                         Expanded(
                           child: Text(
-                            video['sound']!,
+                            video['sound'],
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
                       ],
                     ),
+                  ],
+                ),
+              ),
+              Positioned(
+                bottom: 20,
+                right: 12,
+                child: Column(
+                  children: [
+                    const Icon(Icons.favorite, color: Colors.white, size: 32),
+                    Text(video['likes']),
+                    const SizedBox(height: 16),
+                    const Icon(Icons.comment, color: Colors.white, size: 32),
+                    Text(video['comments']),
+                    const SizedBox(height: 16),
+                    const Icon(Icons.share, color: Colors.white, size: 32),
+                    Text(video['shares']),
+                    const SizedBox(height: 16),
+                    IconButton(
+                      icon: const Icon(Icons.download, color: Colors.white, size: 32),
+                      onPressed: () => _downloadVideo(video['path'], video['isLocal']),
+                    ),
+                    const Text('Save'),
                   ],
                 ),
               ),
@@ -149,11 +203,17 @@ class _TikTokFeedScreenState extends State<TikTokFeedScreen> {
         unselectedItemColor: Colors.grey,
         type: BottomNavigationBarType.fixed,
         currentIndex: _selectedNavIndex,
-        onTap: (index) => setState(() => _selectedNavIndex = index),
+        onTap: (index) {
+          if (index == 2) {
+            _pickAndPostVideo();
+          } else {
+            setState(() => _selectedNavIndex = index);
+          }
+        },
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
           BottomNavigationBarItem(icon: Icon(Icons.search), label: 'Discover'),
-          BottomNavigationBarItem(icon: Icon(Icons.add_box), label: 'Add'),
+          BottomNavigationBarItem(icon: Icon(Icons.add_box, size: 32), label: 'Add'),
           BottomNavigationBarItem(icon: Icon(Icons.inbox), label: 'Inbox'),
           BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile'),
         ],
@@ -164,7 +224,13 @@ class _TikTokFeedScreenState extends State<TikTokFeedScreen> {
 
 class VideoPlayerItem extends StatefulWidget {
   final String videoPath;
-  const VideoPlayerItem({super.key, required this.videoPath});
+  final bool isLocal;
+
+  const VideoPlayerItem({
+    super.key,
+    required this.videoPath,
+    required this.isLocal,
+  });
 
   @override
   State<VideoPlayerItem> createState() => _VideoPlayerItemState();
@@ -176,13 +242,20 @@ class _VideoPlayerItemState extends State<VideoPlayerItem> {
   @override
   void initState() {
     super.initState();
-    final uri = Uri.https('flutter.github.io', widget.videoPath);
-    _controller = VideoPlayerController.networkUrl(uri)
-      ..initialize().then((_) {
+    if (widget.isLocal) {
+      _controller = VideoPlayerController.file(File(widget.videoPath));
+    } else {
+      _controller = VideoPlayerController.networkUrl(Uri.parse(widget.videoPath));
+    }
+
+    _controller.initialize().then((_) {
+      if (mounted) {
         setState(() {});
+        _controller.setVolume(1.0);
         _controller.play();
         _controller.setLooping(true);
-      });
+      }
+    });
   }
 
   @override
