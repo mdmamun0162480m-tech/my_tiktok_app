@@ -510,7 +510,8 @@ class _ChatScreenState extends State<ChatScreen> {
           child: Text('মেসেজ ও ভয়েস আদান-প্রদান', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
         ),
         Expanded(
-          child: ValueListenableBuilder<List->>(
+          child: ValueListenableBuilder<List<dynamic>>(
+
             valueListenable: sharedMessagesNotifier,
             builder: (context, messages, _) {
               return ListView.builder(
