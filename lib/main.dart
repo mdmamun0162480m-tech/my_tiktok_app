@@ -23,7 +23,7 @@ final ValueNotifier<List>> sharedVideosNotifier =
     'path': 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
     'isLocal': false,
     'username': '@wildlife_bd',
-    'caption': 'অসাধারণ অ্যানিমেশন ভিডিও #animation #video',
+    'caption': 'অসাধারণ  ভিডিও #animation #video',
     'sound': 'Trending Beat - Wildlife',
     'likes': 205,
     'isLiked': false,
